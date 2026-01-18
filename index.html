@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>扉ジェネレーターPRO | Door Generator Pro</title>
+  <style>
+    :root{
+      --bg0:#eaf6ff;
+      --bg1:#ffffff;
+      --text:#0b1426;
+      --muted:#48607e;
+      --line:#0b14261a;
+      --card: rgba(255,255,255,.78);
+      --shadow: 0 20px 60px rgba(11,20,38,.14);
+      --radius: 22px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(255,255,255,.95), transparent 60%),
+        radial-gradient(900px 700px at 15% 25%, rgba(77,171,247,.16), transparent 58%),
+        radial-gradient(900px 700px at 85% 25%, rgba(255,107,107,.12), transparent 58%),
+        radial-gradient(1100px 900px at 50% 65%, rgba(214,190,160,.25), transparent 62%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    header{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 26px 18px 10px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:14px;
+    }
+    h1{
+      margin:0;
+      font-size: clamp(20px, 3vw, 34px);
+      letter-spacing:.05em;
+      line-height:1.1;
+    }
+    .sub{
+      margin:8px 0 0;
+      color:var(--muted);
+      font-size: 13.5px;
+      line-height:1.6;
+    }
+    main{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 18px 40px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 440px 1fr;
+      gap: 16px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr;}
+    }
+    .card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+      position:relative;
+    }
+    .card:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(600px 120px at 20% 0%, rgba(77,171,247,.12), transparent 60%),
+        radial-gradient(450px 130px at 80% 15%, rgba(255,107,107,.10), transparent 60%),
+        radial-gradient(480px 160px at 55% 115%, rgba(99,230,190,.10), transparent 55%);
+      pointer-events:none;
+      opacity:.9;
+    }
+    .pad{padding:14px; position:relative;}
+
+    .controls{display:flex; flex-direction:column; gap: 10px;}
+    .row{display:grid; grid-template-columns: 1fr 1fr; gap: 10px;}
+    @media (max-width: 520px){ .row{grid-template-columns:1fr;} }
+
+    label{display:flex; flex-direction:column; gap:6px; font-size: 12px; color: var(--muted);}
+    input[type="range"]{width:100%}
+    input[type="color"]{
+      width: 100%;
+      height: 42px;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.8);
+      padding: 4px;
+    }
+    input[type="number"], select{
+      width:100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.84);
+      color: var(--text);
+      outline:none;
+      font-size: 14px;
+    }
+    .checkRow{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      padding: 6px 2px 0;
+    }
+    .checkRow label{
+      flex-direction:row;
+      align-items:center;
+      gap:8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    input[type="checkbox"]{ transform: scale(1.15); }
+
+    .btnRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 6px;
+    }
+    .btn{
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.84);
+      color: rgba(11,20,38,.92);
+      font-weight: 900;
+      letter-spacing: .04em;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .12s ease, background .12s ease;
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:10px;
+      white-space:nowrap;
+      box-shadow: 0 10px 20px rgba(11,20,38,.08);
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.96); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(99,230,190,.45), rgba(77,171,247,.24));
+      border-color: rgba(18,184,134,.22);
+    }
+    .note{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.70);
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .canvasWrap{
+      padding: 14px;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      align-items:center;
+    }
+    canvas{
+      width:100%;
+      max-width: 760px;
+      border-radius: 18px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 18px 50px rgba(11,20,38,.10);
+    }
+    .topBar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      width:100%;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.65);
+      color: var(--muted);
+      font-size: 12px;
+      box-shadow: 0 10px 20px rgba(11,20,38,.08);
+      white-space:nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>扉ジェネレーター PRO（Fix版）</h1>
+      <div class="sub">アーチ/ゴシックの枠が途切れないように描画を作り直し。ノブ種類＆フォトリアル追加。</div>
+    </div>
+    <div class="pill" id="seedPill">SEED: —</div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section class="card">
+        <div class="pad">
+          <div class="controls">
+
+            <div class="row">
+              <label>横幅(px)
+                <input id="w" type="number" min="256" max="4096" step="1" value="1024">
+              </label>
+              <label>縦幅(px)
+                <input id="h" type="number" min="256" max="4096" step="1" value="1400">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>形
+                <select id="shape">
+                  <option value="rect">四角</option>
+                  <option value="arch">アーチ</option>
+                  <option value="gothic">ゴシック（尖頭）</option>
+                </select>
+              </label>
+              <label>タッチ
+                <select id="touch">
+                  <option value="real">リアル</option>
+                  <option value="photo">フォトリアル</option>
+                  <option value="toon">トゥーン</option>
+                  <option value="ink">インク</option>
+                  <option value="paint">ペインティング</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="row">
+              <label>素材
+                <select id="material">
+                  <option value="wood">木</option>
+                  <option value="stone">石</option>
+                  <option value="metal">金属</option>
+                </select>
+              </label>
+              <label>装飾セット
+                <select id="ornSet">
+                  <option value="simple">シンプル</option>
+                  <option value="gothic">ゴシック</option>
+                  <option value="baroque">バロック</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="row">
+              <label>ノブ形状
+                <select id="knobType">
+                  <option value="rosette">ロゼット</option>
+                  <option value="ring">リング</option>
+                  <option value="bar">バー</option>
+                  <option value="latch">ラッチ</option>
+                </select>
+              </label>
+              <label>ベース色
+                <input id="base" type="color" value="#9b6b35">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>金具色
+                <input id="metal" type="color" value="#d3b46a">
+              </label>
+              <label>深み（陰影）
+                <input id="depth" type="range" min="0" max="100" value="62">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>光沢
+                <input id="shine" type="range" min="0" max="100" value="68">
+              </label>
+              <label>木目/質感の強さ
+                <input id="grain" type="range" min="0" max="100" value="72">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>装飾の量
+                <input id="orn" type="range" min="0" max="100" value="70">
+              </label>
+              <label>経年（汚れ/キズ）
+                <input id="age" type="range" min="0" max="100" value="30">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>SEED（乱数）
+                <input id="seed" type="number" min="0" max="999999" step="1" value="1337">
+              </label>
+              <label>（補正）縁の太さ
+                <input id="frame" type="range" min="0" max="100" value="55">
+              </label>
+            </div>
+
+            <div class="checkRow">
+              <label><input id="studs" type="checkbox" checked> 鋲（スタッズ）</label>
+              <label><input id="crest" type="checkbox" checked> 上部クレスト</label>
+              <label><input id="doubleKnob" type="checkbox" checked> 両開きノブ</label>
+            </div>
+
+            <div class="btnRow">
+              <button class="btn primary" id="btnGen">✨ 生成</button>
+              <button class="btn" id="btnRandom">🎲 ランダム</button>
+              <button class="btn" id="btnPng">⬇ PNG保存</button>
+            </div>
+
+            <div class="note">
+              ✅ アーチ/ゴシックの「途切れて見える」問題は、<b>外形とフレームを同じパス関数で描く</b>方式に変更して解決。<br/>
+              ✅ ノブ形状を選べる（ロゼット/リング/バー/ラッチ）<br/>
+              ✅ フォトリアル追加（写真っぽい質感＋シャープ＋軽い色補正）
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="canvasWrap">
+          <div class="topBar">
+            <div class="pill">プレビュー</div>
+            <div class="pill" id="infoPill">—</div>
+          </div>
+          <canvas id="c" width="1024" height="1400"></canvas>
+        </div>
+      </section>
+    </div>
+  </main>
+
+<script>
+(() => {
+  // ---------- RNG ----------
+  function mulberry32(a){
+    return function(){
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+  }
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+
+  function hexToRgb(hex){
+    const h = hex.replace("#","");
+    const n = parseInt(h.length===3 ? h.split("").map(x=>x+x).join("") : h, 16);
+    return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
+  }
+  function rgbToStr({r,g,b}, a=1){ return `rgba(${r|0},${g|0},${b|0},${a})`; }
+  function mix(c1,c2,t){ return { r:lerp(c1.r,c2.r,t), g:lerp(c1.g,c2.g,t), b:lerp(c1.b,c2.b,t) }; }
+  const darker=(c,t)=>mix(c,{r:0,g:0,b:0},t);
+  const lighter=(c,t)=>mix(c,{r:255,g:255,b:255},t);
+
+  // ---------- DOM ----------
+  const $ = (id)=>document.getElementById(id);
+  const canvas = $("c");
+  const ctx = canvas.getContext("2d");
+
+  const wEl=$("w"), hEl=$("h");
+  const shapeEl=$("shape"), touchEl=$("touch"), materialEl=$("material"), ornSetEl=$("ornSet");
+  const knobTypeEl=$("knobType");
+  const baseEl=$("base"), metalEl=$("metal");
+  const depthEl=$("depth"), shineEl=$("shine"), grainEl=$("grain"), ornEl=$("orn"), ageEl=$("age"), seedEl=$("seed");
+  const frameEl=$("frame");
+  const studsEl=$("studs"), crestEl=$("crest"), doubleKnobEl=$("doubleKnob");
+  const seedPill=$("seedPill"), infoPill=$("infoPill");
+
+  $("btnGen").addEventListener("click", render);
+  $("btnRandom").addEventListener("click", () => {
+    seedEl.value = Math.floor(Math.random()*999999);
+    ornEl.value = Math.floor(25 + Math.random()*75);
+    grainEl.value = Math.floor(35 + Math.random()*65);
+    depthEl.value = Math.floor(35 + Math.random()*60);
+    shineEl.value = Math.floor(30 + Math.random()*70);
+    ageEl.value = Math.floor(Math.random()*65);
+    frameEl.value = Math.floor(35 + Math.random()*60);
+    const shapes=["rect","arch","gothic"];
+    const touches=["real","photo","toon","ink","paint"];
+    const mats=["wood","stone","metal"];
+    const sets=["simple","gothic","baroque"];
+    const knobs=["rosette","ring","bar","latch"];
+    shapeEl.value = shapes[Math.floor(Math.random()*shapes.length)];
+    touchEl.value = touches[Math.floor(Math.random()*touches.length)];
+    materialEl.value = mats[Math.floor(Math.random()*mats.length)];
+    ornSetEl.value = sets[Math.floor(Math.random()*sets.length)];
+    knobTypeEl.value = knobs[Math.floor(Math.random()*knobs.length)];
+    studsEl.checked = Math.random() > 0.35;
+    crestEl.checked = Math.random() > 0.40;
+    doubleKnobEl.checked = Math.random() > 0.25;
+    render();
+  });
+  $("btnPng").addEventListener("click", downloadPNG);
+
+  // ---------- Helpers: round rect path (compat) ----------
+  function roundRectPath(x,y,w,h,r){
+    const rr = Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+rr,y);
+    ctx.arcTo(x+w,y, x+w,y+h, rr);
+    ctx.arcTo(x+w,y+h, x,y+h, rr);
+    ctx.arcTo(x,y+h, x,y, rr);
+    ctx.arcTo(x,y, x+w,y, rr);
+    ctx.closePath();
+  }
+
+  // ---------- Core shape path (FIXED: continuous / no gaps) ----------
+  // ※外形とフレームに同じ関数を使う（スケールしても途切れない）
+  function doorPath(shape, x, y, w, h, r){
+    const rr = Math.min(r, w/2, h/2);
+    ctx.beginPath();
+
+    if(shape === "rect"){
+      ctx.moveTo(x+rr,y);
+      ctx.arcTo(x+w,y, x+w,y+h, rr);
+      ctx.arcTo(x+w,y+h, x,y+h, rr);
+      ctx.arcTo(x,y+h, x,y, rr);
+      ctx.arcTo(x,y, x+w,y, rr);
+      ctx.closePath();
+      return;
+    }
+
+    if(shape === "arch"){
+      // 「上端は半楕円」＋「左右は直線」＋「下はroundRect」
+      const archH = Math.min(h*0.32, w*0.56);
+      const cx = x + w/2;
+      const topJoinY = y + archH;
+
+      // 下から開始
+      ctx.moveTo(x+rr, y+h);
+      // 下右
+      ctx.arcTo(x+w, y+h, x+w, y+h-rr, rr);
+      // 右側を上へ
+      ctx.lineTo(x+w, topJoinY);
+      // アーチ（右→左へ）
+      ctx.ellipse(cx, topJoinY, w/2, archH, 0, 0, Math.PI, true);
+      // 左側を下へ
+      ctx.lineTo(x, y+h-rr);
+      // 下左
+      ctx.arcTo(x, y+h, x+rr, y+h, rr);
+      ctx.closePath();
+      return;
+    }
+
+    // gothic: 2つの曲線で尖頭（連続性優先）
+    const archH = Math.min(h*0.36, w*0.64);
+    const topJoinY = y + archH;
+    const cx = x + w/2;
+
+    ctx.moveTo(x+rr, y+h);
+    ctx.arcTo(x+w, y+h, x+w, y+h-rr, rr);
+    ctx.lineTo(x+w, topJoinY);
+
+    // 右 → 尖頭
+    ctx.quadraticCurveTo(x+w*0.84, y+archH*0.10, cx, y);
+    // 尖頭 → 左
+    ctx.quadraticCurveTo(x+w*0.16, y+archH*0.10, x, topJoinY);
+
+    ctx.lineTo(x, y+h-rr);
+    ctx.arcTo(x, y+h, x+rr, y+h, rr);
+    ctx.closePath();
+  }
+
+  function clipDoor(shape, x,y,w,h,r){
+    ctx.save();
+    doorPath(shape, x,y,w,h,r);
+    ctx.clip();
+  }
+
+  // ---------- Texture helpers ----------
+  function drawNoise(rng, amount){
+    const W=canvas.width, H=canvas.height;
+    const img = ctx.getImageData(0,0,W,H);
+    const d = img.data;
+    const a = amount/100;
+    for(let i=0;i<d.length;i+=4){
+      const n = (rng()*2-1) * 26 * a;
+      d[i]   = clamp(d[i]   + n, 0, 255);
+      d[i+1] = clamp(d[i+1] + n, 0, 255);
+      d[i+2] = clamp(d[i+2] + n, 0, 255);
+    }
+    ctx.putImageData(img,0,0);
+  }
+
+  function woodGrain(rng, base, strength){
+    const W=canvas.width, H=canvas.height;
+    const s = strength/100;
+    ctx.save();
+    ctx.globalAlpha = 0.26 * s;
+    for(let x=0;x<W;x+=2){
+      const t = x/W;
+      const wave = Math.sin(t*18 + rng()*1.2) + Math.sin(t*45 + rng()*2.0)*0.35 + Math.sin(t*120 + rng()*2.0)*0.12;
+      const a = (0.10 + 0.12*Math.abs(wave)) * s;
+      ctx.fillStyle = rgbToStr(darker(base, 0.38 + 0.14*Math.abs(wave)), a);
+      ctx.fillRect(x, 0, 1, H);
+    }
+    ctx.restore();
+  }
+
+  function stoneGrain(rng, base, strength){
+    const W=canvas.width, H=canvas.height;
+    const s = strength/100;
+    ctx.save();
+    for(let i=0;i<2200*s;i++){
+      const x=rng()*W, y=rng()*H;
+      const r=(6+rng()*60)*(0.6+s);
+      const g = ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0, `rgba(0,0,0,${0.04*s})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function metalBrushed(rng, base, strength){
+    const W=canvas.width, H=canvas.height;
+    const s = strength/100;
+    ctx.save();
+    ctx.globalAlpha = 0.22*s;
+    for(let y=0;y<H;y+=2){
+      const wave = Math.sin(y*0.05 + rng()*2.0);
+      ctx.fillStyle = rgbToStr(lighter(base, 0.20), 0.05 + 0.045*Math.abs(wave));
+      ctx.fillRect(0,y,W,1);
+    }
+    ctx.restore();
+  }
+
+  function vignette(strength){
+    const W=canvas.width, H=canvas.height;
+    const g = ctx.createRadialGradient(W*0.5, H*0.55, Math.min(W,H)*0.15, W*0.5, H*0.55, Math.max(W,H)*0.78);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(1, `rgba(0,0,0,${0.34*(strength/100)})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  function agePass(rng, amount){
+    const a = amount/100;
+    if(a<=0) return;
+    const W=canvas.width, H=canvas.height;
+    ctx.save();
+    for(let i=0;i<1300*a;i++){
+      const x=rng()*W, y=rng()*H;
+      const r=(8+rng()*70)*(0.5+a);
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0, `rgba(40,25,15,${0.05*a})`);
+      g.addColorStop(1, "rgba(40,25,15,0)");
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 0.10*a;
+    ctx.strokeStyle = `rgba(255,255,255,0.6)`;
+    ctx.lineWidth = 1;
+    for(let i=0;i<320*a;i++){
+      const x=rng()*W, y=rng()*H;
+      const len=30+rng()*130;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+len,y+(rng()*18-9)); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ---------- Metal / ornaments ----------
+  function metalBar(x,y,w,h, metal, shine){
+    const m1 = lighter(metal, 0.25);
+    const m2 = darker(metal, 0.25);
+    const g = ctx.createLinearGradient(x,y,x+w,y);
+    g.addColorStop(0, rgbToStr(m2, 1));
+    g.addColorStop(0.18, rgbToStr(m1, 1));
+    g.addColorStop(0.5, rgbToStr(lighter(metal,0.35), 1));
+    g.addColorStop(0.82, rgbToStr(m1, 1));
+    g.addColorStop(1, rgbToStr(m2, 1));
+
+    ctx.save();
+    roundRectPath(x,y,w,h, Math.min(w,h)*0.22);
+    ctx.fillStyle=g; ctx.fill();
+
+    ctx.globalAlpha = 0.22*(shine/100);
+    ctx.fillStyle = "rgba(255,255,255,1)";
+    ctx.fillRect(x+w*0.18, y+h*0.18, w*0.08, h*0.64);
+    ctx.restore();
+  }
+
+  function rosette(cx, cy, r, metal, shine, rng){
+    ctx.save();
+    for(let i=0;i<12;i++){
+      const a=(Math.PI*2*i)/12;
+      const rr=r*(0.62+rng()*0.10);
+      const x=cx+Math.cos(a)*rr;
+      const y=cy+Math.sin(a)*rr;
+      ctx.beginPath(); ctx.arc(x,y,r*0.22,0,Math.PI*2);
+      ctx.fillStyle=rgbToStr(lighter(metal,0.12),0.95);
+      ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(cx,cy,r*0.62,0,Math.PI*2);
+    ctx.fillStyle=rgbToStr(darker(metal,0.05),0.98);
+    ctx.fill();
+
+    ctx.globalAlpha=0.25*(shine/100);
+    ctx.beginPath(); ctx.arc(cx-r*0.18, cy-r*0.18, r*0.35, 0, Math.PI*2);
+    ctx.fillStyle="rgba(255,255,255,1)";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function studs(rng, x,y,w,h, metal, shine, density){
+    const d = density/100;
+    if(d<=0) return;
+    const count = Math.floor((w*h) * 0.000045 * d);
+    ctx.save();
+    for(let i=0;i<count;i++){
+      const px = x + rng()*w;
+      const py = y + rng()*h;
+      const r = 2 + rng()*3;
+      rosette(px,py,r*2.1, metal, shine, rng);
+    }
+    ctx.restore();
+  }
+
+  // ---------- Knob variants ----------
+  function drawKnob(kind, cx, cy, baseR, metal, shine, rng){
+    if(kind === "rosette"){
+      rosette(cx, cy, baseR*1.9, metal, shine, rng);
+      return;
+    }
+
+    if(kind === "ring"){
+      rosette(cx, cy, baseR*1.6, metal, shine, rng);
+      ctx.save();
+      ctx.lineWidth = Math.max(3, baseR*0.55);
+      ctx.strokeStyle = rgbToStr(lighter(metal,0.18), 0.95);
+      ctx.beginPath();
+      ctx.arc(cx, cy+baseR*0.55, baseR*1.15, Math.PI*1.05, Math.PI*1.95);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    if(kind === "bar"){
+      rosette(cx, cy, baseR*1.45, metal, shine, rng);
+      const g = ctx.createLinearGradient(cx-baseR*1.6, cy, cx+baseR*1.6, cy);
+      g.addColorStop(0, rgbToStr(darker(metal,0.28),1));
+      g.addColorStop(0.5, rgbToStr(lighter(metal,0.25),1));
+      g.addColorStop(1, rgbToStr(darker(metal,0.28),1));
+      ctx.save();
+      ctx.fillStyle = g;
+      roundRectPath(cx-baseR*1.7, cy-baseR*0.35, baseR*3.4, baseR*0.7, baseR*0.35);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    // latch
+    rosette(cx, cy, baseR*1.7, metal, shine, rng);
+    ctx.save();
+    const plateW = baseR*2.2, plateH = baseR*3.2;
+    const g = ctx.createLinearGradient(cx-plateW/2, cy-plateH/2, cx+plateW/2, cy+plateH/2);
+    g.addColorStop(0, rgbToStr(lighter(metal,0.20),1));
+    g.addColorStop(1, rgbToStr(darker(metal,0.20),1));
+    ctx.fillStyle = g;
+    roundRectPath(cx-plateW/2, cy-plateH/2, plateW, plateH, baseR*0.6);
+    ctx.fill();
+
+    ctx.fillStyle = rgbToStr(lighter(metal,0.22), 0.95);
+    roundRectPath(cx-baseR*0.35, cy+baseR*0.1, baseR*0.7, baseR*1.15, baseR*0.35);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- Panels ----------
+  function drawPanels(rng, layout, x,y,w,h, base, depth, orn){
+    const gap = Math.max(10, Math.round(Math.min(w,h)*0.03));
+    const colW = (w - gap)/2;
+
+    const leftX=x;
+    const rightX=x+colW+gap;
+
+    function panelRect(px,py,pw,ph, rr){
+      ctx.save();
+      // outer
+      roundRectPath(px,py,pw,ph, Math.min(rr,pw/2,ph/2));
+      ctx.fillStyle = rgbToStr(darker(base,0.10),1);
+      ctx.fill();
+
+      const inset = Math.max(8, Math.round(Math.min(pw,ph)*0.08));
+      const ix=px+inset, iy=py+inset, iw=pw-inset*2, ih=ph-inset*2;
+      const rr2 = Math.max(6, Math.min(rr, pw/2, ph/2) - inset*0.55);
+
+      roundRectPath(ix,iy,iw,ih, rr2);
+      ctx.fillStyle = rgbToStr(lighter(base,0.02),1);
+      ctx.fill();
+
+      const g = ctx.createLinearGradient(0,iy,0,iy+ih);
+      g.addColorStop(0, rgbToStr(lighter(base,0.30), 0.65));
+      g.addColorStop(0.55, "rgba(255,255,255,0)");
+      g.addColorStop(1, rgbToStr(darker(base,0.55), 0.55));
+      ctx.globalAlpha = 0.9*(depth/100);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // ornament hint
+      const o = orn/100;
+      if(o>0.1){
+        ctx.globalAlpha = 0.35*o;
+        ctx.strokeStyle = "rgba(0,0,0,0.18)";
+        ctx.lineWidth = Math.max(1, inset*0.12);
+        ctx.beginPath();
+        ctx.arc(px+pw*0.5, py+ph*0.28, Math.min(pw,ph)*0.07, 0, Math.PI*2);
+        ctx.stroke();
+        ctx.globalAlpha=1;
+      }
+      ctx.restore();
+    }
+
+    function panelArch(px,py,pw,ph, rr){
+      ctx.save();
+      const archH = Math.min(ph*0.55, pw*0.62);
+      const cx = px+pw/2;
+      const topJoinY = py + archH;
+
+      ctx.beginPath();
+      ctx.moveTo(px+rr, py+ph);
+      ctx.arcTo(px+pw, py+ph, px+pw, py+ph-rr, rr);
+      ctx.lineTo(px+pw, topJoinY);
+      ctx.ellipse(cx, topJoinY, pw/2, archH, 0, 0, Math.PI, true);
+      ctx.lineTo(px, py+ph-rr);
+      ctx.arcTo(px, py+ph, px+rr, py+ph, rr);
+      ctx.closePath();
+
+      ctx.fillStyle = rgbToStr(darker(base,0.10),1);
+      ctx.fill();
+
+      const inset = Math.max(8, Math.round(Math.min(pw,ph)*0.08));
+      const ix=px+inset, iy=py+inset, iw=pw-inset*2, ih=ph-inset*2;
+      const rr2 = Math.max(6, rr - inset*0.55);
+      const archH2 = Math.min(ih*0.55, iw*0.62);
+      const cx2 = ix+iw/2;
+      const topJoinY2 = iy + archH2;
+
+      ctx.beginPath();
+      ctx.moveTo(ix+rr2, iy+ih);
+      ctx.arcTo(ix+iw, iy+ih, ix+iw, iy+ih-rr2, rr2);
+      ctx.lineTo(ix+iw, topJoinY2);
+      ctx.ellipse(cx2, topJoinY2, iw/2, archH2, 0, 0, Math.PI, true);
+      ctx.lineTo(ix, iy+ih-rr2);
+      ctx.arcTo(ix, iy+ih, ix+rr2, iy+ih, rr2);
+      ctx.closePath();
+
+      ctx.fillStyle = rgbToStr(lighter(base,0.02),1);
+      ctx.fill();
+
+      const g = ctx.createLinearGradient(0,iy,0,iy+ih);
+      g.addColorStop(0, rgbToStr(lighter(base,0.30), 0.65));
+      g.addColorStop(0.55, "rgba(255,255,255,0)");
+      g.addColorStop(1, rgbToStr(darker(base,0.55), 0.55));
+      ctx.globalAlpha = 0.9*(depth/100);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const rr = Math.round(Math.min(w,h)*0.03);
+    const top = y + gap;
+    const ph = h - gap*2;
+
+    if(layout==="simple"){
+      const h1 = ph*0.35, h2 = ph*0.30, h3 = ph - h1 - h2 - gap*2;
+      panelRect(leftX+gap, top, colW-gap*2, h1, rr);
+      panelRect(leftX+gap, top+h1+gap, colW-gap*2, h2, rr);
+      panelRect(leftX+gap, top+h1+gap+h2+gap*2, colW-gap*2, h3, rr);
+
+      panelRect(rightX+gap, top, colW-gap*2, h1, rr);
+      panelRect(rightX+gap, top+h1+gap, colW-gap*2, h2, rr);
+      panelRect(rightX+gap, top+h1+gap+h2+gap*2, colW-gap*2, h3, rr);
+      return;
+    }
+
+    if(layout==="gothic"){
+      const h1 = ph*0.44, h2 = ph - h1 - gap;
+      panelArch(leftX+gap, top, colW-gap*2, h1, rr);
+      panelRect(leftX+gap, top+h1+gap, colW-gap*2, h2, rr);
+
+      panelArch(rightX+gap, top, colW-gap*2, h1, rr);
+      panelRect(rightX+gap, top+h1+gap, colW-gap*2, h2, rr);
+      return;
+    }
+
+    // baroque
+    const h1 = ph*0.52, h2 = ph - h1 - gap;
+    panelRect(leftX+gap, top, colW-gap*2, h1, rr);
+    panelRect(leftX+gap, top+h1+gap, colW-gap*2, h2, rr);
+
+    panelRect(rightX+gap, top, colW-gap*2, h1, rr);
+    panelRect(rightX+gap, top+h1+gap, colW-gap*2, h2, rr);
+  }
+
+  // ---------- Post FX ----------
+  function posterize(levels){
+    const W=canvas.width, H=canvas.height;
+    const img=ctx.getImageData(0,0,W,H);
+    const d=img.data;
+    const L=Math.max(2,levels|0);
+    for(let i=0;i<d.length;i+=4){
+      d[i]   = Math.round((d[i]/255)*(L-1))*(255/(L-1));
+      d[i+1] = Math.round((d[i+1]/255)*(L-1))*(255/(L-1));
+      d[i+2] = Math.round((d[i+2]/255)*(L-1))*(255/(L-1));
+    }
+    ctx.putImageData(img,0,0);
+  }
+
+  // 改良版インクエッジ：線が粗くならないよう閾値とブレンドを調整
+  function inkEdge(strength){
+    const W=canvas.width, H=canvas.height;
+    const img=ctx.getImageData(0,0,W,H);
+    const d=img.data;
+
+    const g = new Uint8ClampedArray(W*H);
+    for(let i=0,px=0;i<d.length;i+=4,px++){
+      g[px] = (d[i]*0.299 + d[i+1]*0.587 + d[i+2]*0.114) | 0;
+    }
+
+    const out = new Uint8ClampedArray(W*H);
+    for(let y=0;y<H;y++){
+      for(let x=0;x<W;x++){
+        const i=y*W+x;
+        const r = x<W-1 ? Math.abs(g[i]-g[i+1]) : 0;
+        const b = y<H-1 ? Math.abs(g[i]-g[i+W]) : 0;
+        const e = (r*1.0 + b*1.0);
+        out[i] = clamp(e*(2.4*(strength/100)), 0, 255);
+      }
+    }
+
+    const hard = 140 - (strength/100)*40; // 強いほど閾値下げて線を増やす
+    for(let i=0,px=0;i<d.length;i+=4,px++){
+      const e = out[px];
+      // うっすら線（暗くする）
+      const t = clamp(e/255, 0, 1);
+      d[i]   = clamp(d[i]   - e*0.42, 0, 255);
+      d[i+1] = clamp(d[i+1] - e*0.42, 0, 255);
+      d[i+2] = clamp(d[i+2] - e*0.42, 0, 255);
+      // 強エッジは黒線
+      if(e > hard){
+        d[i]   = lerp(d[i],   0, 0.85);
+        d[i+1] = lerp(d[i+1], 0, 0.85);
+        d[i+2] = lerp(d[i+2], 0, 0.85);
+      }
+    }
+    ctx.putImageData(img,0,0);
+  }
+
+  function paintLook(){
+    ctx.save();
+    ctx.globalAlpha = 0.20;
+    ctx.filter = "blur(1.15px)";
+    ctx.drawImage(canvas, 0, 0);
+    ctx.restore();
+  }
+
+  // フォトリアル寄せ：軽い擬似シャープ + 色補正
+  function photoPass(){
+    ctx.save();
+    // “シャープっぽく” = 少しコントラスト&彩度上げて薄く重ねる
+    ctx.globalAlpha = 0.28;
+    ctx.filter = "contrast(1.10) saturate(1.08)";
+    ctx.drawImage(canvas, 0, 0);
+    ctx.restore();
+
+    // 微細ノイズで写真っぽい粒状感
+    //（drawNoiseは後で呼ぶ）
+  }
+
+  // ---------- Render ----------
+  function render(){
+    const W = clamp(parseInt(wEl.value||1024,10), 256, 4096);
+    const H = clamp(parseInt(hEl.value||1400,10), 256, 4096);
+    canvas.width = W; canvas.height = H;
+
+    const seed = clamp(parseInt(seedEl.value||1337,10), 0, 999999) >>> 0;
+    const rng = mulberry32(seed);
+
+    const shape = shapeEl.value;
+    const touch = touchEl.value;
+    const material = materialEl.value;
+    const ornSet = ornSetEl.value;
+    const knobKind = knobTypeEl.value;
+
+    const base = hexToRgb(baseEl.value);
+    const metal = hexToRgb(metalEl.value);
+    const depth = parseInt(depthEl.value,10);
+    const shine = parseInt(shineEl.value,10);
+    const grain = parseInt(grainEl.value,10);
+    const orn = parseInt(ornEl.value,10);
+    const age = parseInt(ageEl.value,10);
+    const frame = parseInt(frameEl.value,10);
+
+    seedPill.textContent = `SEED: ${seed}`;
+    infoPill.textContent = `${W}×${H} / ${shape} / ${material} / ${touch}`;
+
+    ctx.clearRect(0,0,W,H);
+
+    // door bounds
+    const pad = Math.round(Math.min(W,H)*0.06);
+    const x = pad*0.6;
+    const y = pad*0.55;
+    const w = W - pad*1.2;
+    const h = H - pad*1.1;
+    const r = Math.round(Math.min(W,H)*0.035);
+
+    // clip to door shape
+    clipDoor(shape, x,y,w,h,r);
+
+    // base fill by material
+    let top = lighter(base,0.14), mid = base, bot = darker(base,0.28);
+    if(material==="stone"){
+      top = lighter(base,0.08);
+      mid = mix(base,{r:160,g:160,b:160},0.18);
+      bot = darker(base,0.38);
+    }
+    if(material==="metal"){
+      top = lighter(base,0.20);
+      mid = mix(base,{r:190,g:190,b:200},0.22);
+      bot = darker(base,0.28);
+    }
+
+    const g0 = ctx.createLinearGradient(0,y,0,y+h);
+    g0.addColorStop(0, rgbToStr(top,1));
+    g0.addColorStop(0.52, rgbToStr(mid,1));
+    g0.addColorStop(1, rgbToStr(bot,1));
+    ctx.fillStyle=g0;
+    ctx.fillRect(0,0,W,H);
+
+    // texture
+    if(material==="wood") woodGrain(rng, base, grain);
+    if(material==="stone") stoneGrain(rng, base, grain);
+    if(material==="metal") metalBrushed(rng, base, grain);
+
+    // ---- FRAME (途切れ防止のため「同じdoorPath」でストローク) ----
+    // ここが今回の肝：外形パスを一回作って「縁」を一体で描く
+    const frameT = Math.round(Math.min(W,H) * (0.010 + (frame/100)*0.030)); // だいたい 1%〜4%
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineCap  = "round";
+    // 下地の暗い縁
+    ctx.lineWidth = frameT;
+    ctx.strokeStyle = rgbToStr(darker(base, 0.55), 0.55);
+    doorPath(shape, x,y,w,h, r);
+    ctx.stroke();
+    // ハイライト縁
+    ctx.lineWidth = Math.max(2, frameT*0.55);
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    doorPath(shape, x+frameT*0.10, y+frameT*0.10, w-frameT*0.20, h-frameT*0.20, Math.max(2, r-frameT*0.12));
+    ctx.stroke();
+    ctx.restore();
+
+    // seam (double door)
+    const seamW = Math.max(3, Math.round(W*0.006));
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = rgbToStr(darker(base,0.58), 1);
+    ctx.fillRect(W/2 - seamW/2, y, seamW, h);
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = "rgba(255,255,255,1)";
+    ctx.fillRect(W/2 - seamW/2 + seamW*0.18, y, seamW*0.22, h);
+    ctx.restore();
+
+    // panels
+    const innerPad = Math.round(Math.min(W,H)*0.085);
+    const px = x + innerPad;
+    const py = y + innerPad*0.90;
+    const pw = w - innerPad*2;
+    const ph = h - innerPad*1.75;
+    drawPanels(rng, ornSet, px,py,pw,ph, base, depth, orn);
+
+    // metal trim
+    if(orn>8){
+      const trim = Math.round(Math.min(W,H)*0.018);
+      metalBar(x+trim*0.6, y+trim*0.6, w-trim*1.2, trim, metal, shine);
+      metalBar(x+trim*0.6, y+h-trim*1.6, w-trim*1.2, trim, metal, shine);
+      metalBar(x+trim*0.6, y+trim*0.6, trim, h-trim*1.2, metal, shine);
+      metalBar(x+w-trim*1.6, y+trim*0.6, trim, h-trim*1.2, metal, shine);
+    }
+
+    // hinges
+    const hingeW = Math.round(Math.min(W,H)*0.02);
+    const hingeH = Math.round(H*0.06);
+    const hx1 = x + Math.round(innerPad*0.35);
+    const hx2 = x + w - Math.round(innerPad*0.35) - hingeW;
+    for(let i=0;i<3;i++){
+      const yy = y + h*(0.22 + i*0.28) - hingeH/2;
+      metalBar(hx1, yy, hingeW, hingeH, metal, shine);
+      metalBar(hx2, yy, hingeW, hingeH, metal, shine);
+    }
+
+    // knobs
+    const kY = y + h*0.72;
+    const kR = Math.round(Math.min(W,H)*0.018);
+    if(doubleKnobEl.checked){
+      drawKnob(knobKind, W/2 - innerPad*0.35, kY, kR, metal, shine, rng);
+      drawKnob(knobKind, W/2 + innerPad*0.35, kY, kR, metal, shine, rng);
+    }else{
+      drawKnob(knobKind, W/2 + innerPad*0.35, kY, kR, metal, shine, rng);
+    }
+
+    // studs
+    if(studsEl.checked){
+      studs(rng, x,y,w,h, metal, shine, orn);
+    }
+
+    // crest
+    if(crestEl.checked && orn>40){
+      const crestW = w*0.55;
+      const crestH = h*0.035;
+      metalBar(x + w*0.225, y + innerPad*0.20, crestW, crestH, metal, shine);
+      rosette(x + w*0.5, y + innerPad*0.20 + crestH*0.55, crestH*1.2, metal, shine, rng);
+    }
+
+    // shading
+    vignette(depth);
+    agePass(rng, age);
+
+    // touch styles（改善済み）
+    if(touch==="toon"){
+      posterize(9);
+      inkEdge(55);
+      drawNoise(rng, 8);
+    }else if(touch==="ink"){
+      posterize(14);
+      inkEdge(92);
+      drawNoise(rng, 14);
+    }else if(touch==="paint"){
+      paintLook();
+      drawNoise(rng, 18);
+      posterize(16);
+    }else if(touch==="photo"){
+      // まず粒状
+      drawNoise(rng, 26);
+      // 擬似フォト補正
+      photoPass();
+      // 仕上げ
+      vignette(Math.min(100, depth+12));
+    }else{
+      // real
+      drawNoise(rng, 18);
+    }
+
+    // unclip
+    ctx.restore();
+  }
+
+  function downloadPNG(){
+    const a = document.createElement("a");
+    a.download = "door.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
